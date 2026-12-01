@@ -1,18 +1,22 @@
-//! admin_api 共享助手（供 logcenter / taskcenter 等新模块使用）。
+//! admin_api 共享助手（供 mail / forum / taskcenter / agentmgr / logcenter 使用）。
 //!
-//! 约定来自 diary_service 的同款实现（本期按 S0 裁决 diary 模块不迁移，
-//! 两处实现暂时并存；新模块一律使用本模块，不要再复制第三份）：
-//! - Base URL 规范化：剥掉 `/v1/chat/completions` 后缀、拒绝内嵌凭据；
+//! 约定：
+//! - Base URL 规范化统一委托 `vcp_http_endpoint::resolve_service_base`，
+//!   按 `Settings.chat_endpoint_mode` 剥掉已知聊天端点后缀并拒绝内嵌凭据；
 //! - 认证：HTTP Basic（admin_username / admin_password）；
 //! - Client：统一走 `http_clients::HttpProfile::AdminApi` 共享画像。
 
 use super::http_clients::{client, HttpProfile};
-use crate::vcp_modules::settings_manager::Settings;
+use super::vcp_http_endpoint::{
+    append_url_segments as append_endpoint_segments, resolve_service_base,
+};
+use crate::vcp_modules::settings_manager::{ChatEndpointMode, Settings};
 use reqwest::{Method, RequestBuilder, Url};
 
 /// 校验 admin_api 所需的配置齐备（Server URL + 管理员凭据）。
 pub fn ensure_admin_config(settings: &Settings, feature_label: &str) -> Result<(), String> {
-    normalize_server_base(&settings.vcp_server_url)?;
+    resolve_service_base(&settings.vcp_server_url, settings.chat_endpoint_mode)
+        .map_err(|error| error.to_string())?;
     if settings.admin_username.trim().is_empty() || settings.admin_password.is_empty() {
         return Err(format!(
             "{feature_label}需要管理员用户名与密码，请在 设置 → 用户档案 或 设置 → 数据同步 中填写"
@@ -22,52 +26,22 @@ pub fn ensure_admin_config(settings: &Settings, feature_label: &str) -> Result<(
 }
 
 /// 规范化 VCP Server URL 为服务根地址（以 `/` 结尾）。
+///
+/// 无 `Settings` 上下文时按 `Standard` 模式解析；持有 `Settings` 的调用方
+/// 应直接用 [`admin_url`]，它会尊重 `chat_endpoint_mode`。
 pub fn normalize_server_base(raw: &str) -> Result<Url, String> {
-    let trimmed = raw.trim();
-    if trimmed.is_empty() {
-        return Err("尚未配置 VCP Server URL".to_string());
-    }
-    if trimmed.chars().any(char::is_control) {
-        return Err("VCP Server URL 含控制字符".to_string());
-    }
-
-    let mut url = Url::parse(trimmed).map_err(|_| "VCP Server URL 格式无效".to_string())?;
-    if !matches!(url.scheme(), "http" | "https")
-        || url.host_str().is_none()
-        || !url.username().is_empty()
-        || url.password().is_some()
-    {
-        return Err("VCP Server URL 必须是无内嵌凭据的 HTTP(S) 地址".to_string());
-    }
-    url.set_query(None);
-    url.set_fragment(None);
-
-    let path = url.path().trim_end_matches('/');
-    let base_path = path.strip_suffix("/v1/chat/completions").unwrap_or(path);
-    let normalized_path = if base_path.is_empty() {
-        "/".to_string()
-    } else {
-        format!("{}/", base_path.trim_end_matches('/'))
-    };
-    url.set_path(&normalized_path);
-    Ok(url)
+    resolve_service_base(raw, ChatEndpointMode::Standard).map_err(|error| error.to_string())
 }
 
 /// 在服务根地址上拼接路径段（每段自动百分号编码）。
 pub fn append_url_segments(url: &mut Url, segments: &[&str]) -> Result<(), String> {
-    let mut path = url
-        .path_segments_mut()
-        .map_err(|_| "VCP Server URL 不能作为分层 HTTP 地址".to_string())?;
-    path.pop_if_empty();
-    for segment in segments {
-        path.push(segment);
-    }
-    Ok(())
+    append_endpoint_segments(url, segments).map_err(|error| error.to_string())
 }
 
 /// 构造指向 `/admin_api/<suffix...>` 的 URL。
 pub fn admin_url(settings: &Settings, suffix: &[&str]) -> Result<Url, String> {
-    let mut url = normalize_server_base(&settings.vcp_server_url)?;
+    let mut url = resolve_service_base(&settings.vcp_server_url, settings.chat_endpoint_mode)
+        .map_err(|error| error.to_string())?;
     append_url_segments(&mut url, &["admin_api"])?;
     append_url_segments(&mut url, suffix)?;
     Ok(url)

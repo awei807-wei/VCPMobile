@@ -1,0 +1,5 @@
+# Tauri 构建脚本（tauri-plugin 的 build.rs）用 LF 重新生成插件权限清单，
+# 而 Windows 上 core.autocrlf=true 会把工作区的 LF 当成「待转换成 CRLF」，
+# 于是每次 cargo build 之后都会冒出一批没有任何内容差异的修改。
+# 这些是生成物，钉死 LF 与仓库索引保持一致，构建后不再产生幻影 diff。
+src-tauri/plugins/*/permissions/** text eol=lf

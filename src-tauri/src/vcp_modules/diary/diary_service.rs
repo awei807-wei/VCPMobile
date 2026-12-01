@@ -258,10 +258,7 @@ impl DiaryServiceState {
             let request_builder = self
                 .client
                 .get(url)
-                .basic_auth(
-                    &settings.admin_username,
-                    Some(&settings.admin_password),
-                )
+                .basic_auth(&settings.admin_username, Some(&settings.admin_password))
                 .header(reqwest::header::ACCEPT, "application/json");
             let response: SearchEnvelope = self
                 .request_json(
@@ -659,10 +656,7 @@ impl DiaryServiceState {
         Ok(self
             .client
             .request(method, url)
-            .basic_auth(
-                &settings.admin_username,
-                Some(&settings.admin_password),
-            )
+            .basic_auth(&settings.admin_username, Some(&settings.admin_password))
             .header(reqwest::header::ACCEPT, "application/json"))
     }
 
@@ -925,8 +919,7 @@ fn endpoint_error(error: HttpEndpointError) -> DiaryError {
 fn ensure_admin_config(settings: &Settings) -> Result<(), DiaryError> {
     resolve_service_base(&settings.vcp_server_url, settings.chat_endpoint_mode)
         .map_err(endpoint_error)?;
-    if settings.admin_username.trim().is_empty() || settings.admin_password.is_empty()
-    {
+    if settings.admin_username.trim().is_empty() || settings.admin_password.is_empty() {
         return Err(DiaryError::new(
             DiaryErrorCode::ConfigMissing,
             "日记管理需要管理员用户名与密码",

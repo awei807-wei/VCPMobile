@@ -76,12 +76,7 @@ pub use infra::vcp_info_service;
 pub use infra::vcp_log_service;
 
 // --- admin_api 代理域（mail / forum / taskcenter / agentmgr / diary）---
-pub use agentmgr::agent_service as agentmgr_service;
 pub use diary::diary_service;
-pub use diary::diary_types;
-pub use forum::forum_service;
-pub use mail::mail_service;
-pub use taskcenter::task_service;
 
 // --- Updater 领域 ---
 pub use updater::frontend_update_manager;

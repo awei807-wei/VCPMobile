@@ -4,8 +4,3 @@
 //! 详见 `plan/vcpmobile-more-tools-research/10-clawEmail-上游契约与移植方案.md`。
 
 pub mod mail_service;
-
-pub use mail_service::{
-    mail_attachment, mail_folders, mail_list, mail_mark, mail_move, mail_read, mail_reply,
-    mail_search, mail_send, mail_state, mail_trash,
-};

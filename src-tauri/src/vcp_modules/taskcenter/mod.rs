@@ -4,8 +4,3 @@
 //! 详见 `plan/vcpmobile-more-tools-research/02-任务调度中心-上游契约与移植方案.md`。
 
 pub mod task_service;
-
-pub use task_service::{
-    delegation_cancel, delegation_list, task_agent_list, task_create, task_delete, task_get_config,
-    task_get_status, task_set_enabled, task_set_global_enabled, task_trigger, task_update,
-};

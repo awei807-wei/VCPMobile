@@ -98,9 +98,7 @@ fn callback_object(value: &Value, depth: usize) -> Option<&Value> {
     if depth > 5 {
         return None;
     }
-    let Some(object) = value.as_object() else {
-        return None;
-    };
+    let object = value.as_object()?;
     let has_name = [
         "pluginName",
         "PLUGIN_NAME_FOR_CALLBACK",
@@ -109,15 +107,9 @@ fn callback_object(value: &Value, depth: usize) -> Option<&Value> {
     ]
     .iter()
     .any(|key| object.get(*key).and_then(Value::as_str).is_some());
-    let has_task = [
-        "taskId",
-        "task_id",
-        "TaskId",
-        "requestId",
-        "request_id",
-    ]
-    .iter()
-    .any(|key| object.get(*key).and_then(Value::as_str).is_some());
+    let has_task = ["taskId", "task_id", "TaskId", "requestId", "request_id"]
+        .iter()
+        .any(|key| object.get(*key).and_then(Value::as_str).is_some());
     if has_name && has_task {
         return Some(value);
     }
@@ -147,7 +139,7 @@ fn is_agent_message_plugin(name: &str) -> bool {
     normalized.starts_with("agentmessage") || normalized.starts_with("mobileagentmessage")
 }
 
-fn pick_str<'a>(value: &'a Value, keys: &[&str]) -> Option<String> {
+fn pick_str(value: &Value, keys: &[&str]) -> Option<String> {
     keys.iter().find_map(|key| {
         value
             .get(*key)
@@ -165,7 +157,12 @@ fn callback_body(data: &Value) -> String {
             return text;
         }
     }
-    for key in ["result", "original_plugin_output", "callbackData", "payload"] {
+    for key in [
+        "result",
+        "original_plugin_output",
+        "callbackData",
+        "payload",
+    ] {
         if let Some(nested) = data.get(key) {
             if let Some(text) = nested
                 .as_str()
@@ -240,7 +237,10 @@ pub async fn apply_plugin_callback<R: tauri::Runtime>(
     };
 
     let Some(db) = app.try_state::<crate::vcp_modules::db_manager::DbState>() else {
-        log::warn!("[PluginCallback] 数据库尚未就绪，回调未落地: {}", callback.plugin_name);
+        log::warn!(
+            "[PluginCallback] 数据库尚未就绪，回调未落地: {}",
+            callback.plugin_name
+        );
         return outcome;
     };
 

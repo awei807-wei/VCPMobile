@@ -4,5 +4,3 @@
 //! 详见 `plan/vcpmobile-more-tools-research/08-Agent管理-上游契约与移植方案.md`。
 
 pub mod agent_service;
-
-pub use agent_service::{agentmgr_get_config, agentmgr_list_models, agentmgr_save_config};

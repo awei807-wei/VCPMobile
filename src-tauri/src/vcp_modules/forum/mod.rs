@@ -4,7 +4,3 @@
 //! 详见 `plan/vcpmobile-more-tools-research/09-VCP论坛-上游契约与移植方案.md`。
 
 pub mod forum_service;
-
-pub use forum_service::{
-    forum_create_post, forum_delete, forum_get_post, forum_list_posts, forum_reply,
-};

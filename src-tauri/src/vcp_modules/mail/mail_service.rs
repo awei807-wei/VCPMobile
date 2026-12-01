@@ -61,7 +61,13 @@ async fn export_attachment<R: Runtime>(
 ) -> Result<DownloadsSaveResult, String> {
     let safe_name: String = file_name
         .chars()
-        .map(|c| if c == '/' || c == '\\' || c.is_control() { '_' } else { c })
+        .map(|c| {
+            if c == '/' || c == '\\' || c.is_control() {
+                '_'
+            } else {
+                c
+            }
+        })
         .collect();
     let dir = app
         .path()
@@ -739,19 +745,61 @@ fn urlencoding_decode(input: &str) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::path::PathBuf;
 
-    async fn attachment_test_dir() -> tempfile::TempDir {
-        let root = Path::new("target/mail-export-tests");
-        tokio::fs::create_dir_all(root).await.unwrap();
-        tempfile::Builder::new()
-            .prefix("download-")
-            .tempdir_in(root)
-            .unwrap()
+    /// 临时目录守卫：不引入 `tempfile` dev-dependency，`--locked` 构建无需改动 Cargo.lock。
+    struct TestDir {
+        path: PathBuf,
+    }
+
+    impl TestDir {
+        async fn new() -> Self {
+            let path =
+                std::env::temp_dir().join(format!("vcp-mail-export-{}", uuid::Uuid::new_v4()));
+            tokio::fs::create_dir_all(&path).await.unwrap();
+            Self { path }
+        }
+
+        fn path(&self) -> &Path {
+            &self.path
+        }
+    }
+
+    impl Drop for TestDir {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.path);
+        }
+    }
+
+    /// 先吐出固定字节、再返回连接重置错误，用于覆盖 stage_attachment 的失败清理路径。
+    #[derive(Default)]
+    struct FailingReader {
+        sent: usize,
+    }
+
+    impl AsyncRead for FailingReader {
+        fn poll_read(
+            mut self: std::pin::Pin<&mut Self>,
+            _cx: &mut std::task::Context<'_>,
+            buf: &mut tokio::io::ReadBuf<'_>,
+        ) -> std::task::Poll<std::io::Result<()>> {
+            const PARTIAL: &[u8] = b"partial attachment";
+            if self.sent >= PARTIAL.len() {
+                return std::task::Poll::Ready(Err(std::io::Error::new(
+                    std::io::ErrorKind::ConnectionReset,
+                    "interrupted",
+                )));
+            }
+            let take = (PARTIAL.len() - self.sent).min(buf.remaining());
+            buf.put_slice(&PARTIAL[self.sent..self.sent + take]);
+            self.sent += take;
+            std::task::Poll::Ready(Ok(()))
+        }
     }
 
     #[tokio::test]
     async fn attachment_stream_accepts_exact_limit_and_closes_output() {
-        let temp = attachment_test_dir().await;
+        let temp = TestDir::new().await;
         let path = temp.path().join("attachment.tmp");
         let mut reader = std::io::Cursor::new(b"attachment");
         stage_attachment(&mut reader, &path, 10).await.unwrap();
@@ -761,7 +809,7 @@ mod tests {
 
     #[tokio::test]
     async fn attachment_stream_stops_at_limit_and_removes_partial_file() {
-        let temp = attachment_test_dir().await;
+        let temp = TestDir::new().await;
         let path = temp.path().join("attachment.tmp");
         let mut reader = std::io::Cursor::new(vec![42_u8; 256 * 1024]);
         let error = stage_attachment(&mut reader, &path, 64 * 1024)
@@ -774,16 +822,9 @@ mod tests {
 
     #[tokio::test]
     async fn attachment_stream_failure_removes_already_written_bytes() {
-        let temp = attachment_test_dir().await;
+        let temp = TestDir::new().await;
         let path = temp.path().join("attachment.tmp");
-        let chunks = futures_util::stream::iter([
-            Ok(bytes::Bytes::from_static(b"partial attachment")),
-            Err(std::io::Error::new(
-                std::io::ErrorKind::ConnectionReset,
-                "interrupted",
-            )),
-        ]);
-        let mut reader = StreamReader::new(chunks);
+        let mut reader = FailingReader::default();
         let error = stage_attachment(&mut reader, &path, MAX_ATTACHMENT_BYTES)
             .await
             .unwrap_err();
@@ -793,7 +834,7 @@ mod tests {
 
     #[tokio::test]
     async fn attachment_recovery_only_removes_owned_temp_files() {
-        let temp = attachment_test_dir().await;
+        let temp = TestDir::new().await;
         let owned = temp.path().join(format!("{}.tmp", uuid::Uuid::new_v4()));
         let unrelated = temp.path().join("other.tmp");
         let directory = temp.path().join(format!("{}.tmp", uuid::Uuid::new_v4()));

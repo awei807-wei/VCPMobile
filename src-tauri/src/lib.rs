@@ -72,7 +72,7 @@ use vcp_modules::diary::diary_service::{
     diary_cancel_search, diary_cancel_semantic_search, diary_create_note,
     diary_delete_empty_folder, diary_delete_notes, diary_get_note, diary_list_folders,
     diary_list_notes, diary_move_notes, diary_rename_note, diary_save_note, diary_search,
-    diary_semantic_search, DiaryServiceState,
+    diary_semantic_search,
 };
 use vcp_modules::forum::forum_service::{
     forum_create_post, forum_delete, forum_get_post, forum_list_posts, forum_reply,
@@ -81,10 +81,6 @@ use vcp_modules::mail::mail_service::{
     mail_attachment, mail_folders, mail_list, mail_mark, mail_move, mail_read, mail_reply,
     mail_search, mail_send, mail_state, mail_trash,
 };
-use vcp_modules::taskcenter::task_service::{
-    delegation_cancel, delegation_list, task_agent_list, task_create, task_delete, task_get_config,
-    task_get_status, task_set_enabled, task_set_global_enabled, task_trigger, task_update,
-};
 #[cfg(debug_assertions)]
 use vcp_modules::sync::wire14_debug::{
     debug_get_wire14_scale_topic_hashes, debug_inject_invalid_attachment_for_wire14,
@@ -92,6 +88,10 @@ use vcp_modules::sync::wire14_debug::{
 use vcp_modules::sync_service::{
     clear_old_sync_logs, get_sync_session_log_path, get_sync_status, is_sync_active,
     list_sync_log_files, read_sync_log_file, start_manual_sync, stop_sync,
+};
+use vcp_modules::taskcenter::task_service::{
+    delegation_cancel, delegation_list, task_agent_list, task_create, task_delete, task_get_config,
+    task_get_status, task_set_enabled, task_set_global_enabled, task_trigger, task_update,
 };
 use vcp_modules::topic_service::{
     archive_assistant_chat, create_topic, delete_topic, get_owner_unread_count, get_topics,

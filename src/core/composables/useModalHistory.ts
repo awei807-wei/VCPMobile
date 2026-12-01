@@ -11,7 +11,13 @@ import { ref } from "vue";
 
 interface ModalInstance {
   id: string;
-  close: () => void;
+  close: () => boolean | void;
+  /** 该 modal 的根 DOM，供手势/点击外部判定使用。 */
+  surface?: () => HTMLElement | null;
+  /** 返回 false 时禁止通过返回键关闭（例如存在未保存编辑）。 */
+  canDismiss?: () => boolean;
+  /** 返回 true 时把返回键让给页面导航而非关闭本 modal。 */
+  canLeaveForNavigation?: () => boolean;
 }
 
 // Global stack to track open modals across the entire application
@@ -110,8 +116,17 @@ export function useModalHistory() {
    * Registers a modal as "open" and pushes a state to the history stack.
    * @param id Unique identifier for the modal
    * @param closeHandler Callback to close the modal (triggered by back gesture)
+   * @param surface 可选：返回该 modal 的根 DOM，供后续手势判定使用
+   * @param canDismiss 可选：返回 false 表示当前不允许通过返回键关闭
+   * @param canLeaveForNavigation 可选：返回 true 表示可让出返回键给页面导航
    */
-  const registerModal = (id: string, closeHandler: () => void) => {
+  const registerModal = (
+    id: string,
+    closeHandler: () => boolean | void,
+    surface?: () => HTMLElement | null,
+    canDismiss?: () => boolean,
+    canLeaveForNavigation?: () => boolean,
+  ) => {
     // Avoid double registration
     if (modalStack.value.some((m) => m.id === id)) return;
 
@@ -119,7 +134,13 @@ export function useModalHistory() {
     window.history.pushState({ vcpRoot: true, vcpModalId: id }, "");
 
     // Add to our LIFO stack
-    modalStack.value.push({ id, close: closeHandler });
+    modalStack.value.push({
+      id,
+      close: closeHandler,
+      surface,
+      canDismiss,
+      canLeaveForNavigation,
+    });
   };
 
   /**

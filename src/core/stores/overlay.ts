@@ -92,6 +92,21 @@ export const useOverlayStore = defineStore("overlay", () => {
   const isLogCenterActive = computed(
     () => pageStackTop.value?.type === "logCenter",
   );
+  const isDiaryCenterOpen = computed(() =>
+    pageStack.value.some((p) => p.type === "diaryCenter"),
+  );
+  const isMailOpen = computed(() =>
+    pageStack.value.some((p) => p.type === "mail"),
+  );
+  const isTaskCenterOpen = computed(() =>
+    pageStack.value.some((p) => p.type === "taskCenter"),
+  );
+  const isAgentMgrOpen = computed(() =>
+    pageStack.value.some((p) => p.type === "agentMgr"),
+  );
+  const isGuideCenterOpen = computed(() =>
+    pageStack.value.some((p) => p.type === "guideCenter"),
+  );
 
   const agentSettingsId = computed(() => {
     const page = pageStack.value.find((p) => p.type === "agentSettings");
@@ -267,6 +282,42 @@ export const useOverlayStore = defineStore("overlay", () => {
     if (pageStackTop.value?.type === "logCenter") popPage();
   };
 
+  // 「更多」页族：diary / mail / taskcenter / agentmgr / guide
+  const openDiaryCenter = () => {
+    if (!isDiaryCenterOpen.value) pushPage("diaryCenter");
+  };
+  const closeDiaryCenter = () => {
+    if (pageStackTop.value?.type === "diaryCenter") popPage();
+  };
+
+  const openMail = () => {
+    if (!isMailOpen.value) pushPage("mail");
+  };
+  const closeMail = () => {
+    if (pageStackTop.value?.type === "mail") popPage();
+  };
+
+  const openTaskCenter = () => {
+    if (!isTaskCenterOpen.value) pushPage("taskCenter");
+  };
+  const closeTaskCenter = () => {
+    if (pageStackTop.value?.type === "taskCenter") popPage();
+  };
+
+  const openAgentMgr = () => {
+    if (!isAgentMgrOpen.value) pushPage("agentMgr");
+  };
+  const closeAgentMgr = () => {
+    if (pageStackTop.value?.type === "agentMgr") popPage();
+  };
+
+  const openGuideCenter = () => {
+    if (!isGuideCenterOpen.value) pushPage("guideCenter");
+  };
+  const closeGuideCenter = () => {
+    if (pageStackTop.value?.type === "guideCenter") popPage();
+  };
+
   // --- Modal API (unchanged) ---
   const openPrompt = (config: PromptConfig) => {
     promptConfig.value = config;
@@ -397,6 +448,11 @@ export const useOverlayStore = defineStore("overlay", () => {
     isGlobalSearchOpen,
     isLogCenterOpen,
     isLogCenterActive,
+    isDiaryCenterOpen,
+    isMailOpen,
+    isTaskCenterOpen,
+    isAgentMgrOpen,
+    isGuideCenterOpen,
     // Legacy open/close (now backed by page stack)
     openSettings,
     closeSettings,
@@ -420,6 +476,16 @@ export const useOverlayStore = defineStore("overlay", () => {
     closeGlobalSearch,
     openLogCenter,
     closeLogCenter,
+    openDiaryCenter,
+    closeDiaryCenter,
+    openMail,
+    closeMail,
+    openTaskCenter,
+    closeTaskCenter,
+    openAgentMgr,
+    closeAgentMgr,
+    openGuideCenter,
+    closeGuideCenter,
     // Modals
     promptConfig,
     confirmConfig,

@@ -127,6 +127,13 @@ fn manage_initial_state(app: &mut tauri::App<tauri::Wry>) {
     app.manage(vcp_modules::settings_manager::ConnectionProfileSwitchState::default());
     app.manage(vcp_modules::model_manager::ModelManagerState::new());
     app.manage(vcp_modules::emoticon_manager::EmoticonManagerState::default());
+    match vcp_modules::diary_service::DiaryServiceState::new() {
+        Ok(state) => {
+            app.manage(state);
+        }
+        // 构造失败只影响日记面板，不应阻断应用启动。
+        Err(error) => log::error!("[VCPCore] DiaryServiceState init failed: {error}"),
+    }
 }
 
 fn spawn_bootstrap(handle: tauri::AppHandle<tauri::Wry>) {

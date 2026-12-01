@@ -116,6 +116,19 @@ export function getProcessExitDiagnostics(): Promise<ProcessExitDiagnosticsRespo
   );
 }
 
+/**
+ * 附件导出到文件系统的结果。
+ *
+ * 上游由 Kotlin `saveFileToDownloads`（MediaStore）填充；本 fork 暂由
+ * `mail_attachment` 在 Rust 侧归档到应用缓存目录，字段契约保持一致。
+ */
+export interface DownloadsSaveResult {
+  uri: string;
+  displayName: string;
+  mimeType: string;
+  size: number;
+}
+
 export interface GallerySaveResult {
   uri: string;
   displayName: string;

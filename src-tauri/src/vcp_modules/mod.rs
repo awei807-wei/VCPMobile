@@ -1,11 +1,16 @@
 // 1. 声明 7 大物理子领域
 pub mod agent;
+pub mod agentmgr;
 pub mod chat;
+pub mod diary;
+pub mod forum;
 pub mod group;
 pub mod infra;
 pub mod logcenter;
+pub mod mail;
 pub mod persistence;
 pub mod sync;
+pub mod taskcenter;
 pub mod updater;
 
 pub(crate) mod owner_lock;
@@ -69,6 +74,14 @@ pub use infra::settings_manager;
 pub use infra::vcp_client;
 pub use infra::vcp_info_service;
 pub use infra::vcp_log_service;
+
+// --- admin_api 代理域（mail / forum / taskcenter / agentmgr / diary）---
+pub use agentmgr::agent_service as agentmgr_service;
+pub use diary::diary_service;
+pub use diary::diary_types;
+pub use forum::forum_service;
+pub use mail::mail_service;
+pub use taskcenter::task_service;
 
 // --- Updater 领域 ---
 pub use updater::frontend_update_manager;

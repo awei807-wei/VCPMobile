@@ -8,6 +8,11 @@ import {
   BookOpen,
   Sparkles,
   FileText,
+  NotebookPen,
+  Mail,
+  ListChecks,
+  Bot,
+  Compass,
 } from "lucide-vue-next";
 import { useNotificationStore } from "../../core/stores/notification";
 import { useNotificationProcessor } from "../../core/composables/useNotificationProcessor";
@@ -62,6 +67,31 @@ const openRagObserverView = () => {
 
 const openLogCenterView = () => {
   overlayStore.openLogCenter();
+  emit("close");
+};
+
+const openDiaryCenterView = () => {
+  overlayStore.openDiaryCenter();
+  emit("close");
+};
+
+const openMailView = () => {
+  overlayStore.openMail();
+  emit("close");
+};
+
+const openTaskCenterView = () => {
+  overlayStore.openTaskCenter();
+  emit("close");
+};
+
+const openAgentMgrView = () => {
+  overlayStore.openAgentMgr();
+  emit("close");
+};
+
+const openGuideCenterView = () => {
+  overlayStore.openGuideCenter();
   emit("close");
 };
 
@@ -316,6 +346,48 @@ watch(
           <span class="font-bold text-[11px] leading-none"
             >日志中心 · 只读</span
           >
+        </button>
+
+        <!-- 更多：日记中心 / 邮箱 / 任务中心 / Agent 管理 / 帮助指引 -->
+        <button
+          type="button"
+          class="col-span-1 py-3 px-3 rounded-full transition-all text-primary-text flex items-center justify-center gap-2 active:scale-95 border border-black/5 dark:border-white/5 bg-black/5 dark:bg-white/5"
+          @click="openDiaryCenterView"
+        >
+          <NotebookPen :size="15" />
+          <span class="font-bold text-[11px] leading-none">日记中心</span>
+        </button>
+        <button
+          type="button"
+          class="col-span-1 py-3 px-3 rounded-full transition-all text-primary-text flex items-center justify-center gap-2 active:scale-95 border border-black/5 dark:border-white/5 bg-black/5 dark:bg-white/5"
+          @click="openMailView"
+        >
+          <Mail :size="15" />
+          <span class="font-bold text-[11px] leading-none">邮箱</span>
+        </button>
+        <button
+          type="button"
+          class="col-span-1 py-3 px-3 rounded-full transition-all text-primary-text flex items-center justify-center gap-2 active:scale-95 border border-black/5 dark:border-white/5 bg-black/5 dark:bg-white/5"
+          @click="openTaskCenterView"
+        >
+          <ListChecks :size="15" />
+          <span class="font-bold text-[11px] leading-none">任务中心</span>
+        </button>
+        <button
+          type="button"
+          class="col-span-1 py-3 px-3 rounded-full transition-all text-primary-text flex items-center justify-center gap-2 active:scale-95 border border-black/5 dark:border-white/5 bg-black/5 dark:bg-white/5"
+          @click="openAgentMgrView"
+        >
+          <Bot :size="15" />
+          <span class="font-bold text-[11px] leading-none">Agent 管理</span>
+        </button>
+        <button
+          type="button"
+          class="col-span-2 py-3 px-4 rounded-full transition-all text-primary-text flex items-center justify-center gap-2 active:scale-95 border border-black/5 dark:border-white/5 bg-black/5 dark:bg-white/5"
+          @click="openGuideCenterView"
+        >
+          <Compass :size="15" />
+          <span class="font-bold text-[11px] leading-none">帮助与指引</span>
         </button>
       </div>
     </div>

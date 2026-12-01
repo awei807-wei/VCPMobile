@@ -42,7 +42,7 @@ const ownerInfo = computed(() => {
       :owner-type="ownerInfo.type"
       :owner-id="ownerInfo.id"
       :fallback-name="fallbackText"
-      size="w-10 h-10"
+      size="w-full h-full"
       rounded="rounded-full"
       :dominant-color="dominantColor"
     />

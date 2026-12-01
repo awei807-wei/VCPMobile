@@ -16,14 +16,18 @@ const mergedStyle = computed(() => {
 });
 
 /**
- * 微信布局下统一 `p-2.5 / max-w-[78%]`：
- * 既给左右留出微信式呼吸位，也避免 Agent 气泡撑满整行。
+ * 微信布局下统一 `p-2.5 / max-w-[92%]`。
+ *
+ * 百分比基准是「行宽 - 头像 36px - 间距 10px - 行内边距」后的列宽，
+ * 不是屏宽。所以 78% 实际只剩约 66% 屏宽：360dp 下正文仅 ≈206px
+ * （15px 字号 ≈13.7 字/行），长回复会读成一条窄柱。
+ * 92% 保留右侧微信式留白，同时把正文拉回 ≈16.5 字/行。
  */
 const bubbleClass = computed(() => {
   if (isWechat.value) {
     return props.isUser
-      ? "p-2.5 w-fit max-w-[78%] vcp-bubble-user"
-      : "p-2.5 w-fit max-w-[78%] min-w-[1rem] vcp-bubble-agent";
+      ? "p-2.5 w-fit max-w-[92%] vcp-bubble-user"
+      : "p-2.5 w-fit max-w-[92%] min-w-[1rem] vcp-bubble-agent";
   }
   return props.isUser
     ? "p-3 w-fit max-w-[85%] vcp-bubble-user"

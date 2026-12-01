@@ -64,6 +64,27 @@ use vcp_modules::settings_manager::{
     is_connection_profile_switching_command, read_settings, set_theme, update_settings,
     write_settings,
 };
+// --- admin_api 代理域（mail / forum / taskcenter / agentmgr / diary）---
+use vcp_modules::agentmgr::agent_service::{
+    agentmgr_get_config, agentmgr_list_models, agentmgr_save_config,
+};
+use vcp_modules::diary::diary_service::{
+    diary_cancel_search, diary_cancel_semantic_search, diary_create_note,
+    diary_delete_empty_folder, diary_delete_notes, diary_get_note, diary_list_folders,
+    diary_list_notes, diary_move_notes, diary_rename_note, diary_save_note, diary_search,
+    diary_semantic_search, DiaryServiceState,
+};
+use vcp_modules::forum::forum_service::{
+    forum_create_post, forum_delete, forum_get_post, forum_list_posts, forum_reply,
+};
+use vcp_modules::mail::mail_service::{
+    mail_attachment, mail_folders, mail_list, mail_mark, mail_move, mail_read, mail_reply,
+    mail_search, mail_send, mail_state, mail_trash,
+};
+use vcp_modules::taskcenter::task_service::{
+    delegation_cancel, delegation_list, task_agent_list, task_create, task_delete, task_get_config,
+    task_get_status, task_set_enabled, task_set_global_enabled, task_trigger, task_update,
+};
 #[cfg(debug_assertions)]
 use vcp_modules::sync::wire14_debug::{
     debug_get_wire14_scale_topic_hashes, debug_inject_invalid_attachment_for_wire14,
@@ -162,6 +183,50 @@ macro_rules! build_invoke_handler {
                 delete_group,
                 delete_agent,
                 set_theme,
+                // --- admin_api 代理域 ---
+                mail_state,
+                mail_folders,
+                mail_list,
+                mail_read,
+                mail_search,
+                mail_send,
+                mail_reply,
+                mail_mark,
+                mail_move,
+                mail_trash,
+                mail_attachment,
+                forum_list_posts,
+                forum_get_post,
+                forum_create_post,
+                forum_reply,
+                forum_delete,
+                task_get_config,
+                task_update,
+                task_create,
+                task_delete,
+                task_trigger,
+                task_set_enabled,
+                task_set_global_enabled,
+                task_get_status,
+                task_agent_list,
+                delegation_list,
+                delegation_cancel,
+                agentmgr_get_config,
+                agentmgr_save_config,
+                agentmgr_list_models,
+                diary_list_folders,
+                diary_list_notes,
+                diary_get_note,
+                diary_save_note,
+                diary_create_note,
+                diary_rename_note,
+                diary_move_notes,
+                diary_delete_notes,
+                diary_delete_empty_folder,
+                diary_search,
+                diary_cancel_search,
+                diary_semantic_search,
+                diary_cancel_semantic_search,
                 store_file,
                 check_attachment_support,
                 register_local_file,

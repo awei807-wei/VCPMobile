@@ -19,6 +19,26 @@ fn default_active_connection_profile_id() -> String {
     "lan".to_string()
 }
 
+/// 聊天端点的解析策略。与上游同名枚举保持一致的语义：
+/// - `Standard`：按已知服务前缀派生 `/v1/chat/completions`
+/// - `VcpTools`：派生 `/v1/chatvcp/completions`
+/// - `Raw`：原样使用配置的 URL，不做派生
+///
+/// 本 fork 的 Settings 是扁平结构，没有上游的 `server` 嵌套域，
+/// 因此该字段直接挂在 Settings 上，供 `vcp_http_endpoint` 消费。
+#[derive(Debug, Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Default)]
+#[serde(rename_all = "camelCase")]
+pub enum ChatEndpointMode {
+    #[default]
+    Standard,
+    VcpTools,
+    Raw,
+}
+
+impl ChatEndpointMode {
+    pub const ALL: [Self; 3] = [Self::Standard, Self::VcpTools, Self::Raw];
+}
+
 #[derive(Debug, Serialize, Deserialize, Clone, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct ConnectionProfile {
@@ -123,6 +143,10 @@ pub struct Settings {
     #[serde(default = "default_active_connection_profile_id")]
     pub active_connection_profile_id: String,
 
+    /// 聊天端点解析策略，默认 Standard。见 `ChatEndpointMode`。
+    #[serde(default)]
+    pub chat_endpoint_mode: ChatEndpointMode,
+
     /// 仅保留此字段用于前端未来扩展的透参
     #[serde(flatten)]
     #[serde(default)]
@@ -216,6 +240,7 @@ pub fn create_default_settings() -> Settings {
         assistant_agent_id: "".to_string(),
         connection_profiles: vec![],
         active_connection_profile_id: default_active_connection_profile_id(),
+        chat_endpoint_mode: ChatEndpointMode::Standard,
         agent_order: vec![],
         group_order: vec![],
         current_theme_mode: Some("dark".to_string()),
@@ -261,6 +286,20 @@ fn mirror_realtime_aliases(settings: &mut Settings) {
     for profile in &mut settings.connection_profiles {
         mirror_realtime_profile_aliases(profile);
     }
+}
+
+/// 后端域模块（admin_api 代理族）共用的只读配置快照。
+///
+/// 与上游 `read_config` 同签名同语义，但走本 fork 的缓存 + SQLite 读取路径。
+/// 返回 `Arc<Settings>` 让调用方免去克隆整个配置结构。
+pub async fn read_config<R: Runtime>(
+    app_handle: AppHandle<R>,
+    state: State<'_, SettingsState>,
+) -> Result<Arc<Settings>, String> {
+    if let Some(cached) = &*state.cache.lock().await {
+        return Ok(Arc::new(cached.clone()));
+    }
+    Ok(Arc::new(read_settings(app_handle, state).await?))
 }
 
 #[tauri::command]

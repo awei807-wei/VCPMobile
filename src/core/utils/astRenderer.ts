@@ -2,6 +2,22 @@ import { convertFileSrc } from "@tauri-apps/api/core";
 import type { MarkdownNode, InlineNode } from "../types/chat";
 import { renderMessageRawHtml } from "./safeMessageHtml";
 
+// 富 HTML 护栏已抽到 richHtmlGuard，这里仅转出以保持既有 import 路径。
+export {
+  filterTrustedRichHtml,
+  filterTrustedRichHtmlDom,
+  filterTrustedRichHtmlUrl,
+  MERMAID_CONTENT_SELECTOR,
+} from "./richHtmlGuard";
+
+/**
+ * 给 marked 渲染路径产出的 `<pre>` 补上代码块语义类。
+ * Aurora AST 管线的 pre 已由后端携带该类，此函数仅覆盖 marked 路径。
+ */
+export function withCodeBlockClass(html: string): string {
+  return html.replace(/<pre>/g, '<pre class="vcp-code-block vcp-scrollable">');
+}
+
 // HTML 缓存：避免重复遍历 AST 拼接相同内容
 const htmlCache = new Map<string, string>();
 const MAX_CACHE_SIZE = 500;

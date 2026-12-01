@@ -2,6 +2,7 @@
 import { ref, watch, nextTick } from "vue";
 import { marked } from "marked";
 import type { ChatMessage } from "../../core/types/chat";
+import ChatBubble from "../chat/components/ChatBubble.vue";
 
 const props = defineProps<{
   message: ChatMessage;
@@ -81,15 +82,8 @@ watch(renderedHtml, async () => {
     class="flex flex-col w-full mb-5 px-1 min-w-0"
     :class="message.role === 'user' ? 'items-end' : 'items-start'"
   >
-    <!-- Bubble -->
-    <div
-      class="message-bubble rounded-2xl transition-all relative min-w-[60px]"
-      :class="
-        message.role === 'user'
-          ? 'p-3 w-fit max-w-[85%] bg-blue-500 text-white'
-          : 'p-1.5 w-fit max-w-[100%] min-w-[1rem] bg-black/5 dark:bg-white/5 text-primary-text border border-black/5 dark:border-white/5'
-      "
-    >
+    <!-- 气泡统一走 ChatBubble：宽度/padding/主题色与主聊天同源 -->
+    <ChatBubble :is-user="message.role === 'user'" :is-streaming="false">
       <!-- Thinking indicator -->
       <div
         v-if="message.isThinking"
@@ -121,7 +115,7 @@ watch(renderedHtml, async () => {
         class="font-sans whitespace-pre-wrap break-all m-0 select-text"
         >{{ message.content }}</pre
       >
-    </div>
+    </ChatBubble>
 
     <!-- Timestamp -->
     <div
@@ -139,10 +133,3 @@ watch(renderedHtml, async () => {
     </div>
   </div>
 </template>
-
-<style scoped>
-.message-bubble {
-  position: relative;
-  word-break: break-word;
-}
-</style>

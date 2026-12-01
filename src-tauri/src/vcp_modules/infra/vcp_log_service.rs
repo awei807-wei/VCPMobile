@@ -409,6 +409,13 @@ async fn start_vcp_log_listener<R: tauri::Runtime>(app_handle: AppHandle<R>) {
                                                         &app_handle,
                                                         &mut payload,
                                                     );
+                                                    // 异步插件回调：先把占位符替换成结果卡片，再照常广播通知。
+                                                    if let Some(callback) = crate::vcp_modules::infra::plugin_callback_service::extract_plugin_callback(&payload) {
+                                                        let callback_handle = app_handle.clone();
+                                                        tauri::async_runtime::spawn(async move {
+                                                            crate::vcp_modules::infra::plugin_callback_service::apply_plugin_callback(&callback_handle, &callback).await;
+                                                        });
+                                                    }
                                                     if let Err(e) =
                                                         app_handle.emit("vcp-system-event", payload)
                                                     {

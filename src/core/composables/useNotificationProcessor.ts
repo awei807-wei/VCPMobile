@@ -353,6 +353,32 @@ export function useNotificationProcessor() {
         isPreformatted = true;
       }
     }
+    // 1.5 plugin_callback_notification: 异步插件回调
+    // AgentMessage 的回调由上面的 agent 分支接管，这里只处理普通插件结果。
+    else if (
+      payload.type === "plugin_callback_notification" &&
+      payload.data &&
+      !hasAgentMessageContent(agentPayload)
+    ) {
+      const callbackData = payload.data;
+      const pluginName =
+        callbackData.pluginName ||
+        callbackData.PLUGIN_NAME_FOR_CALLBACK ||
+        callbackData.plugin_name ||
+        "插件";
+      const rawStatus = String(callbackData.status || "");
+      const failed = /fail|error|timeout/i.test(rawStatus);
+      type = failed ? "error" : "success";
+      title = `${pluginName} 回调${failed ? "失败" : "完成"}`;
+      const body =
+        callbackData.message ||
+        callbackData.result?.message ||
+        callbackData.original_plugin_output?.message;
+      const hasBody = typeof body === "string" && body.trim().length > 0;
+      message = hasBody ? body : JSON.stringify(callbackData, null, 2);
+      isPreformatted = !hasBody;
+      duration = 8000;
+    }
     // 2. video_generation_status: 视频生成状态
     else if (payload.type === "video_generation_status" && payload.data) {
       type = "info";

@@ -24,6 +24,7 @@ import { useAppBackgroundStyle } from "./useAppBackgroundStyle";
 import { useAppNotificationRouting } from "./useAppNotificationRouting";
 import { useAppShareIntent } from "./useAppShareIntent";
 import { useAppWindowLifecycle } from "./useAppWindowLifecycle";
+import { usePluginCallbackBridge } from "./usePluginCallbackBridge";
 
 const createAppShellContext = () => {
   useAppLifecycle();
@@ -233,6 +234,7 @@ export function useAppShell() {
   let unlistenLog: (() => void) | null = null;
   let disposed = false;
   const systemEventHandler = createSystemEventHandler(context);
+  const pluginCallbackBridge = usePluginCallbackBridge();
 
   onMounted(async () => {
     integrations.windowLifecycle.detectAssistantWindow();
@@ -244,6 +246,7 @@ export function useAppShell() {
       return;
     }
     unlistenLog = stopListening;
+    await pluginCallbackBridge.start();
     await bootstrapApp(context, integrations.windowLifecycle.isAssistant);
     await context.router.isReady();
     context.modalHistory.initRootHistory();
@@ -255,6 +258,7 @@ export function useAppShell() {
     disposed = true;
     unlistenLog?.();
     unlistenLog = null;
+    pluginCallbackBridge.stop();
     removeWindowListeners(integrations);
   });
 

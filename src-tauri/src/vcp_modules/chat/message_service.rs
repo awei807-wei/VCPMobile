@@ -45,7 +45,8 @@ pub use message_service_mutations::{
 };
 pub use message_service_stream::{
     finalize_stream_message, finalize_stream_message_guarded, persist_stream_skeleton_guarded,
-    update_existing_message_content, StreamFinalizationStatus,
+    update_existing_message_content, update_existing_message_content_for_pool,
+    StreamFinalizationStatus,
 };
 pub(crate) use message_service_support::load_attachments_for_topic;
 
